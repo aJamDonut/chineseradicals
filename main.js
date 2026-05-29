@@ -231,7 +231,35 @@ function render() {
   for (const f of current.forms) {
     if (f !== current.r && sideRadicalInfo[f]) {
       const info = sideRadicalInfo[f];
-      sideInfo += `<div class="side-info">${f}：${info.p}，${info.c} <span class="side-pinyin">(${info.pinyinDesc})</span></div>`;
+      // Add English literal translation for pinyinDesc
+      // Map of pinyinDesc to English literal
+      const pinyinLiteralMap = {
+        'sān diǎn shuǐ': '3 dots water',
+        'shù xīn páng': 'vertical heart side',
+        'tí shǒu páng': 'lift hand side',
+        'dān rén páng': 'single person side',
+        'yán zì páng': 'speech character side',
+        'shí zì páng': 'food character side',
+        'jiǎo sī páng': 'twisted silk side',
+        'fǎn quǎn páng': 'reverse dog side',
+        'jīn zì páng': 'metal character side',
+        'yī zì páng': 'clothing character side',
+        'shì zì páng': 'spirit/show character side',
+        'cǎo zì tóu': 'grass character top',
+        'zǒu zhī dǐ': 'walk component bottom',
+        'shuāng ěr páng': 'double ear side',
+        'sì diǎn dǐ': '4 dots bottom',
+        'xīn zì dǐ': 'heart character bottom',
+        'zhú zì tóu': 'bamboo character top',
+        'xiǎo zì tóu': 'small character top',
+        'ròu zì páng': 'meat character side',
+        'zú zì páng': 'foot character side',
+        'yáng zì tóu': 'sheep character top',
+        'dāo zì páng': 'knife character side',
+        'yù zì páng': 'brush character side',
+      };
+      const literal = pinyinLiteralMap[info.pinyinDesc] ? ` - ${pinyinLiteralMap[info.pinyinDesc]}` : '';
+      sideInfo += `<div class="side-info">${f}：${info.p}，${info.c} <span class="side-pinyin">(${info.pinyinDesc}${literal})</span></div>`;
     }
   }
 
