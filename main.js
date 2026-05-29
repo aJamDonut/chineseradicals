@@ -333,6 +333,37 @@ function grade(g) {
     if (!importantQueue.includes(current.n)) {
       importantQueue.push(current.n);
       save(); // persist immediately
+      // If important tab is open, refresh its contents
+      const tabContent = document.getElementById('importantTabContent');
+      if (tabContent && tabContent.style.display === 'block') {
+        // Render important items as in the tabHandle.onclick logic
+        if (importantQueue.length === 0) {
+          tabContent.innerHTML = '<div style="color:#888">No important words marked.</div>';
+        } else {
+          tabContent.innerHTML = `<div class="browse" style="margin-top:0;max-height:none;height:100%;">` +
+            importantQueue.map(n => {
+              const card = RADICALS.find(c => c.n === n);
+              if (!card) return '';
+              return `<div class=\"mini important-mini\" data-n=\"${card.n}\"><div class=\"han\">${card.r}</div><small>${card.n}. ${card.p}</small><small>${card.e}</small></div>`;
+            }).join('') + '</div>';
+        }
+        setTimeout(() => {
+          document.querySelectorAll('.important-mini').forEach(el => {
+            el.onclick = () => {
+              const n = Number(el.getAttribute('data-n'));
+              const card = RADICALS.find(c => c.n === n);
+              if (card) {
+                pickCard(card);
+                tabContent.style.display = 'none';
+                const tabHandle = document.getElementById('importantTabHandle');
+                if (tabHandle) tabHandle.textContent = 'Show Important';
+                const cardSection = document.querySelector('.card');
+                if (cardSection) cardSection.scrollIntoView({behavior:'smooth', block:'start'});
+              }
+            };
+          });
+        }, 0);
+      }
     }
     // Move to the next card in the queue
     const queue = dueCards();
@@ -417,11 +448,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (importantQueue.length === 0) {
           tabContent.innerHTML = '<div style="color:#888">No important words marked.</div>';
         } else {
-          tabContent.innerHTML = importantQueue.map(n => {
-            const card = RADICALS.find(c => c.n === n);
-            if (!card) return '';
-            return `<div class="mini important-mini" data-n="${card.n}" style="font-size:1.5em;margin-bottom:8px;cursor:pointer;"><span class="form">${card.r}</span> <span style=\"font-size:0.7em;color:#888;\">${card.p}</span> <span style=\"font-size:0.7em;color:#888;\">${card.e}</span></div>`;
-          }).join('');
+          tabContent.innerHTML = `<div class="browse" style="margin-top:0;max-height:none;height:100%;">` +
+            importantQueue.map(n => {
+              const card = RADICALS.find(c => c.n === n);
+              if (!card) return '';
+              return `<div class=\"mini important-mini\" data-n=\"${card.n}\"><div class=\"han\">${card.r}</div><small>${card.n}. ${card.p}</small><small>${card.e}</small></div>`;
+            }).join('') + '</div>';
         }
         tabContent.style.display = 'block';
         tabHandle.textContent = 'Hide Important';
