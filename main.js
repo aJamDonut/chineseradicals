@@ -194,6 +194,47 @@ function render() {
     return;
   }
   const s = state(current);
+
+  // Side radical info mapping
+  const sideRadicalInfo = {
+    '氵': { p: 'shuǐ', c: '三点水', pinyinDesc: 'sān diǎn shuǐ' },
+    '忄': { p: 'xīn', c: '竖心旁', pinyinDesc: 'shù xīn páng' },
+    '扌': { p: 'shǒu', c: '提手旁', pinyinDesc: 'tí shǒu páng' },
+    '亻': { p: 'rén', c: '单人旁', pinyinDesc: 'dān rén páng' },
+    '讠': { p: 'yán', c: '言字旁', pinyinDesc: 'yán zì páng' },
+    '饣': { p: 'shí', c: '食字旁', pinyinDesc: 'shí zì páng' },
+    '纟': { p: 'mì', c: '绞丝旁', pinyinDesc: 'jiǎo sī páng' },
+    '犭': { p: 'quǎn', c: '反犬旁', pinyinDesc: 'fǎn quǎn páng' },
+    '钅': { p: 'jīn', c: '金字旁', pinyinDesc: 'jīn zì páng' },
+    '衤': { p: 'yī', c: '衣字旁', pinyinDesc: 'yī zì páng' },
+    '礻': { p: 'shì', c: '示字旁', pinyinDesc: 'shì zì páng' },
+    '艹': { p: 'cǎo', c: '草字头', pinyinDesc: 'cǎo zì tóu' },
+    '辶': { p: 'chuò', c: '走之底', pinyinDesc: 'zǒu zhī dǐ' },
+    '阝': { p: 'fù/yì', c: '双耳旁', pinyinDesc: 'shuāng ěr páng' },
+    '飠': { p: 'shí', c: '食字旁', pinyinDesc: 'shí zì páng' },
+    '灬': { p: 'huǒ', c: '四点底', pinyinDesc: 'sì diǎn dǐ' },
+    '⺗': { p: 'xīn', c: '心字底', pinyinDesc: 'xīn zì dǐ' },
+    '⺮': { p: 'zhú', c: '竹字头', pinyinDesc: 'zhú zì tóu' },
+    '⺌': { p: 'xiǎo', c: '小字头', pinyinDesc: 'xiǎo zì tóu' },
+    '⺍': { p: 'xiǎo', c: '小字头', pinyinDesc: 'xiǎo zì tóu' },
+    '⺼': { p: 'ròu', c: '肉字旁', pinyinDesc: 'ròu zì páng' },
+    '⻊': { p: 'zú', c: '足字旁', pinyinDesc: 'zú zì páng' },
+    '⻌': { p: 'chuò', c: '走之底', pinyinDesc: 'zǒu zhī dǐ' },
+    '⺶': { p: 'yáng', c: '羊字头', pinyinDesc: 'yáng zì tóu' },
+    '⺷': { p: 'yáng', c: '羊字头', pinyinDesc: 'yáng zì tóu' },
+    '⺈': { p: 'dāo', c: '刀字旁', pinyinDesc: 'dāo zì páng' },
+    '肀': { p: 'yù', c: '聿字旁', pinyinDesc: 'yù zì páng' }
+  };
+
+  // Find side radical(s) in forms (not the main radical)
+  let sideInfo = '';
+  for (const f of current.forms) {
+    if (f !== current.r && sideRadicalInfo[f]) {
+      const info = sideRadicalInfo[f];
+      sideInfo += `<div class="side-info">${f}：${info.p}，${info.c} <span class="side-pinyin">(${info.pinyinDesc})</span></div>`;
+    }
+  }
+
   $('study').innerHTML = `
     <div class="prompt">
       <div class="meta">Radical ${current.n} · reviews ${s.reps} · interval ${s.interval || 0} day${s.interval === 1 ? '' : 's'}</div>
@@ -202,6 +243,7 @@ function render() {
     </div>
     <div class="answer" id="answer">
       <div class="pinyin">${current.p}</div>
+      ${sideInfo}
       <div class="meaning">${current.c}</div>
       <div class="meta">${current.e} · forms: ${current.forms.join(' ')}</div>
     </div>`;

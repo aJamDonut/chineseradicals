@@ -102,7 +102,6 @@ button.again { border-color: #cf8a8a; }
   border: 1px solid var(--line);
   border-radius: 16px;
   background: rgba(255,255,255,.6);
-  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
   font-size: 34px;
 }
 .answer {
