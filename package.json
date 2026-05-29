@@ -1,0 +1,12 @@
+{
+  "name": "chineseradicals-server",
+  "version": "1.0.0",
+  "description": "Tiny static server for testing chinese_radicals_anki.html",
+  "main": "server.js",
+  "scripts": {
+    "start": "tiny-server"
+  },
+  "devDependencies": {
+    "tiny-server": "^1.0.0"
+  }
+}

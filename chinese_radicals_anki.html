@@ -468,7 +468,17 @@ function renderBrowse() {
   document.querySelectorAll('.mini').forEach(el => el.onclick = () => pickCard(RADICALS.find(c => c.n == el.dataset.n)));
 }
 
-$('showBtn').onclick = () => answerShown ? render() : showAnswer();
+$('showBtn').onclick = () => {
+  if (answerShown) {
+    answerShown = false;
+    const answer = $('answer');
+    if (answer) answer.classList.remove('show');
+    $('reviewActions').classList.remove('show');
+    $('showBtn').textContent = 'Show answer';
+  } else {
+    showAnswer();
+  }
+};
 $('reviewActions').onclick = e => { const b = e.target.closest('button[data-grade]'); if (b) grade(b.dataset.grade); };
 $('mode').onchange = () => pickCard();
 $('resetBtn').onclick = () => { if (confirm('Clear all saved review progress?')) { progress = {}; save(); pickCard(); renderBrowse(); } };
