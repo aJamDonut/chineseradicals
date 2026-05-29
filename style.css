@@ -1,3 +1,29 @@
+/* Important tab styles */
+#importantTab {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 1000;
+}
+#importantTabHandle {
+  width: 120px;
+  height: 24px;
+  background: #eee;
+  color: #888;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  margin: auto;
+}
+#importantTabContent {
+  display: none;
+  background: #fff;
+  border-top: 1px solid #ccc;
+  max-height: 40vh;
+  overflow: auto;
+  padding: 12px 24px 24px 24px;
+}
 :root {
   --bg: #f7f3ea;
   --panel: #fffaf0;

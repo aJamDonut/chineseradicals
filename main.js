@@ -144,9 +144,12 @@ const RADICALS = [
 ];
 
 const STORE = 'radical-srs-v1';
+
 let progress = JSON.parse(localStorage.getItem(STORE) || '{}');
 let current = null;
 let answerShown = false;
+// Queue for cards marked as important (by pressing Important)
+let importantQueue = JSON.parse(localStorage.getItem('radical-srs-important') || '[]');
 
 const $ = id => document.getElementById(id);
 const now = () => Date.now();
@@ -155,7 +158,10 @@ const day = 24 * 60 * 60 * 1000;
 function state(card) {
   return progress[card.n] || { reps:0, ease:2.5, interval:0, due:0, lapses:0 };
 }
-function save() { localStorage.setItem(STORE, JSON.stringify(progress)); }
+function save() {
+  localStorage.setItem(STORE, JSON.stringify(progress));
+  localStorage.setItem('radical-srs-important', JSON.stringify(importantQueue));
+}
 function dueCards() {
   const mode = $('mode').value;
   let cards = RADICALS.filter(c => {
@@ -165,7 +171,12 @@ function dueCards() {
     return s.due <= now();
   });
   cards.sort((a,b) => state(a).due - state(b).due);
-  return cards;
+  // Prepend importantQueue (in order), but only if card is still in the main queue
+  const queueIds = new Set(cards.map(c => c.n));
+  const important = importantQueue.filter(n => queueIds.has(n)).map(n => cards.find(c => c.n === n)).filter(Boolean);
+  // Remove important cards from normal queue
+  const rest = cards.filter(c => !importantQueue.includes(c.n));
+  return important.concat(rest);
 }
 function pickCard(card) {
   current = card || dueCards()[0] || null;
@@ -318,10 +329,22 @@ function grade(g) {
   let interval = s.interval || 0;
   let due;
   if (g === 'again') {
-    ease = Math.max(1.3, ease - 0.2);
-    interval = 0;
-    due = now() + 60 * 1000;
-    s.lapses = (s.lapses || 0) + 1;
+    // Mark as important: add to importantQueue if not already present
+    if (!importantQueue.includes(current.n)) {
+      importantQueue.push(current.n);
+      save(); // persist immediately
+    }
+    // Move to the next card in the queue
+    const queue = dueCards();
+    const idx = queue.findIndex(c => c.n === current.n);
+    let nextIdx = (idx + 1) % queue.length;
+    // If only one card, just re-pick it
+    if (queue.length === 1) {
+      pickCard(queue[0]);
+    } else {
+      pickCard(queue[nextIdx]);
+    }
+    return;
   } else if (g === 'hard') {
     ease = Math.max(1.3, ease - 0.15);
     interval = Math.max(1, Math.ceil(interval * 1.2));
@@ -335,6 +358,8 @@ function grade(g) {
     due = now() + interval * day;
   }
   progress[current.n] = { reps: (s.reps || 0) + 1, ease, interval, due, lapses: s.lapses || 0 };
+  // If card is graded (not important), remove from importantQueue if present
+  importantQueue = importantQueue.filter(n => n !== current.n);
   save();
   pickCard();
 }
@@ -373,10 +398,41 @@ document.addEventListener('keydown', e => {
 });
 
 
+
 // Button event listeners for new features
 document.addEventListener('DOMContentLoaded', function() {
   if ($('skipBtn')) $('skipBtn').onclick = skipCard;
   if ($('backToStartBtn')) $('backToStartBtn').onclick = backToStart;
+  // Reset importantQueue on mode change or reset
+  if ($('mode')) $('mode').onchange = () => { importantQueue = []; save(); pickCard(); };
+  if ($('resetBtn')) $('resetBtn').onclick = () => { if (confirm('Clear all saved review progress?')) { progress = {}; importantQueue = []; save(); pickCard(); renderBrowse(); } };
+
+  // Important tab logic
+  const tabHandle = document.getElementById('importantTabHandle');
+  const tabContent = document.getElementById('importantTabContent');
+  if (tabHandle && tabContent) {
+    tabHandle.onclick = function() {
+      if (tabContent.style.display === 'none') {
+        // Show important words in order
+        if (importantQueue.length === 0) {
+          tabContent.innerHTML = '<div style="color:#888">No important words marked.</div>';
+        } else {
+          tabContent.innerHTML = importantQueue.map(n => {
+            const card = RADICALS.find(c => c.n === n);
+            if (!card) return '';
+            return `<div style="font-size:1.5em;margin-bottom:8px;"><span class="form">${card.r}</span> <span style="font-size:0.7em;color:#888;">${card.p}</span> <span style="font-size:0.7em;color:#888;">${card.e}</span></div>`;
+          }).join('');
+        }
+        tabContent.style.display = 'block';
+        tabHandle.textContent = 'Hide Important';
+      } else {
+        tabContent.style.display = 'none';
+        tabHandle.textContent = 'Show Important';
+      }
+    };
+    // Start hidden
+    tabContent.style.display = 'none';
+  }
 });
 
 renderBrowse();

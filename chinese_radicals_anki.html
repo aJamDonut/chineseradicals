@@ -27,7 +27,7 @@
             <option value="new">New only</option>
           </select>
           <button id="resetBtn" title="Clear saved review history">Reset progress</button>
-          <button id="backToStartBtn" title="Go back to the first card in the queue">Back to Start</button>
+          <button id="backToStartBtn" title="Go back to the first card in the queue">Restart / Back to Important</button>
         </div>
       </div>
 
@@ -39,7 +39,7 @@
       </div>
 
       <div class="actions review-actions" id="reviewActions">
-        <button class="again" data-grade="again">Again<br><small>1 min</small></button>
+        <button class="again" data-grade="again">Important<br><small>Recall soon</small></button>
         <button class="hard" data-grade="hard">Hard<br><small>10 min</small></button>
         <button class="good" data-grade="good">Good<br><small>+ interval</small></button>
         <button data-grade="easy">Easy<br><small>bigger jump</small></button>
@@ -54,6 +54,12 @@
         <div class="browse" id="browse"></div>
       </details>
     </section>
+
+    <!-- Hidden tab for important words -->
+    <div id="importantTab">
+      <div id="importantTabHandle">Show Important</div>
+      <div id="importantTabContent"></div>
+    </div>
   </main>
 
   <script src="main.js"></script>
