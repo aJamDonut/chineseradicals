@@ -172,6 +172,34 @@ function pickCard(card) {
   answerShown = false;
   render();
 }
+
+// Go back to the first card in the current queue
+function backToStart() {
+  const queue = dueCards();
+  if (queue.length > 0) {
+    current = queue[0];
+    answerShown = false;
+    // Hide answer and review actions if visible
+    const answer = document.getElementById('answer');
+    if (answer) answer.classList.remove('show');
+    const reviewActions = document.getElementById('reviewActions');
+    if (reviewActions) reviewActions.classList.remove('show');
+    const showBtn = document.getElementById('showBtn');
+    if (showBtn) showBtn.textContent = 'Show answer';
+    render();
+  }
+}
+
+// Skip to the next card in the current queue
+function skipCard() {
+  const queue = dueCards();
+  if (!current || queue.length <= 1) return;
+  // Find current index in queue
+  const idx = queue.findIndex(c => c.n === current.n);
+  // Pick next card, wrap if at end
+  const nextIdx = (idx + 1) % queue.length;
+  pickCard(queue[nextIdx]);
+}
 function renderStats() {
   const due = RADICALS.filter(c => state(c).due <= now()).length;
   const seen = RADICALS.filter(c => state(c).reps > 0).length;
@@ -342,6 +370,13 @@ $('exportBtn').onclick = () => {
 document.addEventListener('keydown', e => {
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!answerShown) showAnswer(); }
   if (answerShown && ['1','2','3','4'].includes(e.key)) grade(['again','hard','good','easy'][Number(e.key)-1]);
+});
+
+
+// Button event listeners for new features
+document.addEventListener('DOMContentLoaded', function() {
+  if ($('skipBtn')) $('skipBtn').onclick = skipCard;
+  if ($('backToStartBtn')) $('backToStartBtn').onclick = backToStart;
 });
 
 renderBrowse();
