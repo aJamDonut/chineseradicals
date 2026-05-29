@@ -413,18 +413,36 @@ document.addEventListener('DOMContentLoaded', function() {
   if (tabHandle && tabContent) {
     tabHandle.onclick = function() {
       if (tabContent.style.display === 'none') {
-        // Show important words in order
+        // Show important words in order, clickable
         if (importantQueue.length === 0) {
           tabContent.innerHTML = '<div style="color:#888">No important words marked.</div>';
         } else {
           tabContent.innerHTML = importantQueue.map(n => {
             const card = RADICALS.find(c => c.n === n);
             if (!card) return '';
-            return `<div style="font-size:1.5em;margin-bottom:8px;"><span class="form">${card.r}</span> <span style="font-size:0.7em;color:#888;">${card.p}</span> <span style="font-size:0.7em;color:#888;">${card.e}</span></div>`;
+            return `<div class="mini important-mini" data-n="${card.n}" style="font-size:1.5em;margin-bottom:8px;cursor:pointer;"><span class="form">${card.r}</span> <span style=\"font-size:0.7em;color:#888;\">${card.p}</span> <span style=\"font-size:0.7em;color:#888;\">${card.e}</span></div>`;
           }).join('');
         }
         tabContent.style.display = 'block';
         tabHandle.textContent = 'Hide Important';
+        // Add click handlers to pick card
+        setTimeout(() => {
+          document.querySelectorAll('.important-mini').forEach(el => {
+            el.onclick = () => {
+              const n = Number(el.getAttribute('data-n'));
+              const card = RADICALS.find(c => c.n === n);
+              if (card) {
+                pickCard(card);
+                // Hide the important tab after picking
+                tabContent.style.display = 'none';
+                tabHandle.textContent = 'Show Important';
+                // Scroll to top of card area for visibility
+                const cardSection = document.querySelector('.card');
+                if (cardSection) cardSection.scrollIntoView({behavior:'smooth', block:'start'});
+              }
+            };
+          });
+        }, 0);
       } else {
         tabContent.style.display = 'none';
         tabHandle.textContent = 'Show Important';
