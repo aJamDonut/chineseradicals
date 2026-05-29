@@ -5,7 +5,7 @@ if ('serviceWorker' in navigator) {
     if (btn) {
       btn.addEventListener('click', function() {
         navigator.serviceWorker.register('./sw.js').then(reg => {
-          alert('Offline mode enabled! This app will now work without a network connection.');
+          alert('Offline mode enabled! This app will now work without a network connection. You can also bookmark it on your phone to work like an app.');
         }).catch(err => {
           alert('Failed to enable offline mode: ' + err);
         });
